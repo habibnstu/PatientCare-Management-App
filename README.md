@@ -64,13 +64,6 @@ Follow these steps to get the project up and running on your local machine:
     dotnet ef database update
     ```
     *(Note: You might need to add initial migrations if not already present, e.g., `dotnet ef migrations add InitialCreate`)*
-5.  **Run the Application:**
-    ```bash
-    dotnet run
-    ```
-    The application should now be accessible in your web browser, typically at `https://localhost:5001` or `http://localhost:5000`.
-
----
 
 ## 🤝 Contributing
 
