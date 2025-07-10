@@ -1,0 +1,37 @@
+﻿@model Ex_1.Models.Test
+
+@{
+    ViewData["Title"] = "Create New Test";
+}
+
+<div class="container py-4">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h3 class="mb-0">Create New Test</h3>
+        </div>
+        <div class="card-body">
+            <form asp-action="Create">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="mb-3 row">
+                    <label asp-for="TestName" class="col-sm-3 col-form-label"></label>
+                    <div class="col-sm-9">
+                        <input asp-for="TestName" class="form-control" />
+                        <span asp-validation-for="TestName" class="text-danger mt-1 d-block"></span>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg me-2"><i class="fa fa-save me-2"></i> Create Test</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary btn-lg"><i class="fa fa-arrow-left me-2"></i> Back to List</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

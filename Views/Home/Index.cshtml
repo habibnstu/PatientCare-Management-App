@@ -1,0 +1,53 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+}
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#">🏥 Hospital Management</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<div class="bg-light text-center py-5">
+    <h1 class="display-5 fw-bold">Welcome to Hospital Management System</h1>
+    <p class="lead">Manage Patients, Tests, and Admissions with Ease</p>
+    <a href="/patients" class="btn btn-primary me-2">View Patients</a>
+    <a href="/tests" class="btn btn-outline-primary">View Tests</a>
+</div>
+
+<!-- Features Section -->
+<section class="container mt-5">
+    <div class="row text-center">
+        <div class="col-md-4">
+            <div class="card shadow-sm p-3">
+                <h3>🧑‍⚕️ Patients</h3>
+                <p>Keep track of patient details including admission, tests, contact, and medical records.</p>
+                <a href="/patients/create" class="btn btn-sm btn-outline-success">Add Patient</a>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm p-3">
+                <h3>🧪 Tests</h3>
+                <p>Manage all diagnostic tests and their relationship with patients easily.</p>
+                <a href="/tests/create" class="btn btn-sm btn-outline-success">Add Test</a>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm p-3">
+                <h3>📊 Reports</h3>
+                <p>Generate test reports and patient summaries for better decision making.</p>
+                <a href="/reports" class="btn btn-sm btn-outline-info">View Reports</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="bg-primary text-white text-center py-3 mt-5">
+    <p class="mb-0">&copy; 2025 Hospital Management System | Developed by Md. Habibur Rahman</p>
+</footer>

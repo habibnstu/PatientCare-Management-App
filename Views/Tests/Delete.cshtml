@@ -1,0 +1,41 @@
+﻿@model Ex_1.Models.Test
+
+@{
+    ViewData["Title"] = "Delete Test";
+}
+
+<div class="container py-4">
+    <div class="card shadow-sm border-danger">
+        @* Emphasize danger with border-danger *@
+        <div class="card-header bg-danger text-white">
+            <h3 class="mb-0"><i class="fa fa-exclamation-triangle me-2"></i> Confirm Deletion</h3>
+        </div>
+        <div class="card-body">
+            <h4 class="card-title text-danger mb-3">Are you sure you want to delete this Test?</h4>
+            <p class="card-text mb-4">
+                This action cannot be undone. Please review the details below before proceeding.
+            </p>
+
+            <dl class="row mb-4">
+                @* Increased margin-bottom *@
+                <dt class="col-sm-3 text-muted">
+                    @* Adjusted column width and text muted for label *@
+                    @Html.DisplayNameFor(model => model.TestName)
+                </dt>
+                <dd class="col-sm-9 fw-bold">
+                    @* Adjusted column width and font weight for value *@
+                    @Html.DisplayFor(model => model.TestName)
+                </dd>
+            </dl>
+
+            <form asp-action="Delete">
+                <input type="hidden" asp-for="TestId" />
+                <div class="d-flex justify-content-end">
+                    @* Aligns buttons to the right *@
+                    <button type="submit" class="btn btn-danger btn-lg me-2"><i class="fa fa-trash me-2"></i> Delete</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary btn-lg"><i class="fa fa-arrow-left me-2"></i> Back to List</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

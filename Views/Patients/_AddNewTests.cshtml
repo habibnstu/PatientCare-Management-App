@@ -1,0 +1,18 @@
+﻿@model Ex_1.Models.Test
+
+<div class="row align-items-center mb-2 border rounded p-2 shadow-sm bg-light">
+    <!-- Dropdown for selecting a Test -->
+    <div class="col-md-10">
+        @Html.DropDownListFor(x => x.TestId, ViewBag.tests as SelectList, "-- Select Test --", new
+            {
+                @class = "form-select form-select-sm"
+            })
+    </div>
+
+    <!-- Delete Button -->
+    <div class="col-md-2 text-end">
+        <button type="button" class="btn btn-outline-danger btn-sm" id="btnDelete" title="Remove Test">
+            <i class="fa fa-trash-o"></i>
+        </button>
+    </div>
+</div>
