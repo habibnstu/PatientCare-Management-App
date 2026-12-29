@@ -1,18 +1,14 @@
-﻿@model Ex_1.Models.Test
+@model int?
 
-<div class="row align-items-center mb-2 border rounded p-2 shadow-sm bg-light">
-    <!-- Dropdown for selecting a Test -->
-    <div class="col-md-10">
-        @Html.DropDownListFor(x => x.TestId, ViewBag.tests as SelectList, "-- Select Test --", new
-            {
-                @class = "form-select form-select-sm"
-            })
-    </div>
-
-    <!-- Delete Button -->
-    <div class="col-md-2 text-end">
-        <button type="button" class="btn btn-outline-danger btn-sm" id="btnDelete" title="Remove Test">
-            <i class="fa fa-trash-o"></i>
-        </button>
-    </div>
+<div class="d-flex gap-2 mb-2 test-entry">
+    <select name="testId" class="form-select">
+        <option value="">Choose a test</option>
+        @foreach (SelectListItem test in ViewBag.Tests)
+        {
+            <option value="@test.Value" selected="@(test.Value == Model?.ToString())">@test.Text</option>
+        }
+    </select>
+    <button type="button" class="btn btn-soft-danger btn-icon flex-shrink-0 btnRemoveTest" title="Remove test">
+        <i class="fa fa-times"></i>
+    </button>
 </div>

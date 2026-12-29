@@ -1,13 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
-using Ex_1.Models;
+using PatientCare.Models;
 
-namespace Ex_1.Controllers
+namespace PatientCare.Controllers
 {
     public class TestsController : Controller
     {
@@ -18,13 +13,11 @@ namespace Ex_1.Controllers
             _context = context;
         }
 
-        // GET: Tests
         public async Task<IActionResult> Index()
         {
             return View(await _context.Tests.ToListAsync());
         }
 
-        // GET: Tests/Details/5
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
@@ -42,29 +35,24 @@ namespace Ex_1.Controllers
             return View(test);
         }
 
-        // GET: Tests/Create
         public IActionResult Create()
         {
             return View();
         }
 
-        // POST: Tests/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult Create([Bind("TestId,TestName")] Test test)
         {
             if (ModelState.IsValid)
             {
-                _context.Add(test);
-                 _context.InsertTest(test);
+                // Saved through the sp_InsertTest stored procedure.
+                _context.InsertTest(test);
                 return RedirectToAction(nameof(Index));
             }
             return View(test);
         }
 
-        // GET: Tests/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -80,9 +68,6 @@ namespace Ex_1.Controllers
             return View(test);
         }
 
-        // POST: Tests/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("TestId,TestName")] Test test)
@@ -115,7 +100,6 @@ namespace Ex_1.Controllers
             return View(test);
         }
 
-        // GET: Tests/Delete/5
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -133,7 +117,6 @@ namespace Ex_1.Controllers
             return View(test);
         }
 
-        // POST: Tests/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)

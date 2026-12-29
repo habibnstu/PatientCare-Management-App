@@ -1,0 +1,55 @@
+@model PatientCare.Models.ViewModels.PatientVM
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="mb-3">
+            <label asp-for="PatientName" class="form-label"><i class="fa fa-user"></i> Patient name</label>
+            <input asp-for="PatientName" class="form-control" />
+            <span asp-validation-for="PatientName" class="text-danger small"></span>
+        </div>
+        <div class="row">
+            <div class="col-sm-6 mb-3">
+                <label asp-for="DateOfBirth" class="form-label"><i class="fa fa-calendar"></i> Date of birth</label>
+                <input asp-for="DateOfBirth" class="form-control" type="date" />
+                <span asp-validation-for="DateOfBirth" class="text-danger small"></span>
+            </div>
+            <div class="col-sm-6 mb-3">
+                <label asp-for="Phone" class="form-label"><i class="fa fa-phone"></i> Phone</label>
+                <input asp-for="Phone" class="form-control" />
+                <span asp-validation-for="Phone" class="text-danger small"></span>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label asp-for="TotalCost" class="form-label"><i class="fa fa-money"></i> Total cost</label>
+            <input asp-for="TotalCost" asp-format="{0:0.00}" class="form-control" type="number" min="0" step="0.01" />
+            <span asp-validation-for="TotalCost" class="text-danger small"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="ImageFile" class="form-label"><i class="fa fa-picture-o"></i> Picture (JPG, PNG or GIF, up to 2 MB)</label>
+            <input asp-for="ImageFile" class="form-control" type="file" accept=".jpg,.jpeg,.png,.gif" />
+            <span asp-validation-for="ImageFile" class="text-danger small"></span>
+            @if (!string.IsNullOrEmpty(Model.Image))
+            {
+                <img src="@Model.Image" alt="Current picture" class="avatar mt-2" />
+            }
+        </div>
+        <div class="form-check form-switch">
+            <input asp-for="IsAdmitted" class="form-check-input" />
+            <label asp-for="IsAdmitted" class="form-check-label">Admitted</label>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="form-label mb-0"><i class="fa fa-flask"></i> Tests</span>
+            <button type="button" class="btn btn-soft btn-sm" id="btnAddTest"><i class="fa fa-plus"></i> Add test</button>
+        </div>
+        <div id="testContainer" class="test-box">
+            @foreach (var id in Model.TestList)
+            {
+                @await Html.PartialAsync("_AddNewTests", (int?)id)
+            }
+        </div>
+    </div>
+</div>

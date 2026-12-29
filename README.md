@@ -1,84 +1,52 @@
-# PatientCare-Management-App 🏥
+# PatientCare
 
-[![Built with ASP.NET Core](https://img.shields.io/badge/Built%20with-ASP.NET%20Core-6B468E?style=for-the-badge&logo=.net)](https://dotnet.microsoft.com/)
-[![Bootstrap 5](https://img.shields.io/badge/UI-Bootstrap%205-7952B3?style=for-the-badge&logo=bootstrap)](https://getbootstrap.com/)
+A small ASP.NET Core MVC app for keeping patient records, their medical tests and fees.
 
----
+## Features
 
-## 🌟 Overview
+- Add, edit and delete patients, with a picture and admission status
+- Link several tests to a patient
+- Add, view, edit and delete tests (new tests are saved through a stored procedure)
+- Fee summary: patient count, highest, lowest, total and average fee
+- Picture upload limited to JPG, PNG or GIF up to 2 MB
+- Anti-forgery protection on every form post
 
-Welcome to **PatientCare-Management-App**! This is a robust and user-friendly web application developed using ASP.NET Core MVC, designed to streamline the management of patient records and associated medical tests. It provides a clean, responsive interface for easy data entry, viewing, editing, and deletion of patient details, along with insightful aggregation summaries.
+## Tech stack
 
----
+- ASP.NET Core MVC on .NET 9
+- Entity Framework Core 9 (Code First migrations)
+- SQL Server
+- Bootstrap 5, Font Awesome 4.7, jQuery
 
-## ✨ Key Features
+## How to run
 
-* **Patient Management:**
-    * ➕ Create new patient records with essential details (name, DOB, cost, phone, admission status).
-    * 📝 Edit existing patient information, including image uploads.
-    * 👁️ View detailed patient profiles.
-    * 🗑️ Delete patient records with confirmation.
-* **Test Management:**
-    * ➕ Add new medical tests.
-    * 📝 Edit and delete test definitions.
-    * 👁️ View a comprehensive list of available tests.
-* **Dynamic Test Association:**
-    * Seamlessly link multiple tests to a patient record during creation or editing.
-* **Data Aggregation:**
-    * 📊 Get quick insights into patient data with aggregated statistics like total, maximum, minimum, and average fees.
-* **Modern UI:**
-    * Built with **Bootstrap 5** for a responsive, clean, and intuitive user experience across devices.
+Requirements: the .NET 9 SDK and SQL Server Express (or any other SQL Server).
 
----
+```bash
+git clone https://github.com/habibnstu/PatientCare-Management-App.git
+cd PatientCare-Management-App
+dotnet run --project PatientCare.csproj
+```
 
-## 🚀 Technologies Used
+Open http://localhost:5200. In Visual Studio, open `PatientCare.sln` and press `F5`.
 
-* **Backend:** ASP.NET Core MVC
-* **Database:** (Specify your database here, e.g., SQL Server, SQLite, etc.)
-* **Frontend:**
-    * HTML5
-    * CSS3 (Bootstrap 5)
-    * JavaScript (jQuery for AJAX operations)
-* **Icons:** Font Awesome
+## Database
 
----
+The connection string is `ConnectionStrings:Default` in `appsettings.json`. It points to `.\SQLEXPRESS`.
+Change it to match your server, for example `.` for a default instance.
 
-## 🛠️ Setup and Installation
+On first run the app creates the `PatientCareDB` database, applies the migrations and adds a few sample
+tests. No manual `dotnet ef` step is needed.
 
-Follow these steps to get the project up and running on your local machine:
+## Limitations
 
-1.  **Clone the Repository:**
-    ```bash
-    git clone [https://github.com/habibnstu/PatientCare-Management-App.git](https://github.com/habibnstu/PatientCare-Management-App.git)
-    ```
-2.  **Navigate to Project Directory:**
-    ```bash
-    cd PatientCare-Management-App
-    ```
-3.  **Restore NuGet Packages:**
-    ```bash
-    dotnet restore
-    ```
-4.  **Update Database (if using Entity Framework Migrations):**
-    ```bash
-    dotnet ef database update
-    ```
-    *(Note: You might need to add initial migrations if not already present, e.g., `dotnet ef migrations add InitialCreate`)*
+This is a learning demo. It has no login, so anyone who can reach the site can read and change the data.
+Do not use it for real patient information. It has no automated tests.
 
-## 🤝 Contributing
+## Author
 
-Contributions are welcome! If you have suggestions for improvements or find any issues, please feel free to open an issue or submit a pull request.
+Md. Habibur Rahman: [GitHub](https://github.com/habibnstu), [LinkedIn](https://www.linkedin.com/in/habibnstu/)
 
----
+## License
 
-## 📧 Contact
-
-**Md. Habibur Rahman**
-* GitHub: [@habibnstu](https://github.com/habibnstu)
-* LinkedIn: [Md. Habibur Rahman](https://www.linkedin.com/in/habibnstu/)
-
----
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+MIT. See [LICENSE](LICENSE).

@@ -1,0 +1,14 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+
+# Visual Studio and editors
+.vs/
+.vscode/
+*.user
+
+# Uploaded patient pictures
+wwwroot/Images/
+
+# Local settings
+appsettings.*.local.json

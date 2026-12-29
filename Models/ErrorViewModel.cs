@@ -1,4 +1,4 @@
-namespace Ex_1.Models
+namespace PatientCare.Models
 {
     public class ErrorViewModel
     {

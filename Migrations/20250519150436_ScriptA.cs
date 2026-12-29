@@ -1,9 +1,9 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace Ex_1.Migrations
+namespace PatientCare.Migrations
 {
     /// <inheritdoc />
     public partial class ScriptA : Migration

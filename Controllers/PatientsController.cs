@@ -1,97 +1,89 @@
-﻿using Ex_1.Models;
-using Ex_1.Models.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using PatientCare.Models;
+using PatientCare.Models.ViewModels;
+using PatientCare.Utility;
 
-namespace Ex_1.Controllers
+namespace PatientCare.Controllers
 {
     public class PatientsController : Controller
     {
         private readonly PatientDbContext db;
-        private readonly IWebHostEnvironment he;
-        public PatientsController(PatientDbContext db, IWebHostEnvironment he)
+        private readonly IWebHostEnvironment env;
+
+        public PatientsController(PatientDbContext db, IWebHostEnvironment env)
         {
             this.db = db;
-            this.he = he;
+            this.env = env;
         }
+
         public async Task<IActionResult> Index()
         {
-            var patient = await db.Patients.Include(x => x.PatientTests).ThenInclude(y => y.Test).OrderByDescending(x => x.PatientId).ToListAsync();
-            return View(patient);
+            var patients = await db.Patients
+                .Include(p => p.PatientTests).ThenInclude(pt => pt.Test)
+                .OrderByDescending(p => p.PatientId)
+                .ToListAsync();
+            return View(patients);
         }
-        public IActionResult Aggregation()
+
+        public async Task<IActionResult> Aggregation()
         {
-            var patients = db.Patients.ToList();
-            ViewBag.Count = db.Patients.Count();
-            ViewBag.Max = db.Patients.Max(e => e.TotalCost);
-            ViewBag.Min = db.Patients.Min(e => e.TotalCost);
-            ViewBag.Sum = db.Patients.Sum(e => e.TotalCost);
-            ViewBag.Avg = db.Patients.Average(e => e.TotalCost);
+            var patients = await db.Patients.OrderBy(p => p.PatientName).ToListAsync();
+            var costs = patients.Select(p => p.TotalCost).ToList();
+
+            ViewBag.Count = costs.Count;
+            ViewBag.Max = costs.DefaultIfEmpty().Max();
+            ViewBag.Min = costs.DefaultIfEmpty().Min();
+            ViewBag.Sum = costs.Sum();
+            ViewBag.Avg = costs.DefaultIfEmpty().Average();
 
             return View(patients);
         }
 
-        public IActionResult AddNewTests(int? id)
+        public async Task<IActionResult> AddNewTests()
         {
-            ViewBag.tests = new SelectList(db.Tests, "TestId", "TestName", id.ToString() ?? "");
-            return PartialView("_AddNewTests");
+            await LoadTestsAsync();
+            return PartialView("_AddNewTests", (int?)null);
         }
-        public IActionResult Create()
+
+        public async Task<IActionResult> Create()
         {
-            return View();
+            await LoadTestsAsync();
+            return View(new PatientVM { DateOfBirth = null });
         }
+
         [HttpPost]
         public async Task<IActionResult> Create(PatientVM patientVM, int[] testId)
         {
-            if (ModelState.IsValid)
+            CheckImage(patientVM);
+            if (!ModelState.IsValid) return await FormAsync(patientVM, testId);
+
+            var patient = new Patient { Image = "" };
+            CopyValues(patientVM, patient);
+            if (patientVM.ImageFile != null)
             {
-                Patient patient = new Patient()
-                {
-                    PatientName = patientVM.PatientName,
-                    DateOfBirth = patientVM.DateOfBirth,
-                    TotalCost=patientVM.TotalCost,
-                    Phone = patientVM.Phone,
-                    IsAdmitted = patientVM.IsAdmitted
-                };
-                //for Image
-                var file = patientVM.ImageFile;
-                string webroot = he.WebRootPath;
-                string folder = "Images";
-                string fileName = DateTime.Now.Ticks.ToString() + "_" + Path.GetExtension(file.FileName);
-                string fileSave = Path.Combine(webroot, folder, fileName);
-
-                if (file != null)
-                {
-                    using (var stream = new FileStream(fileSave, FileMode.Create))
-                    {
-                        patientVM.ImageFile.CopyTo(stream);
-                        patient.Image = "/" + folder + "/" + fileName;
-                    }
-                }
-
-                //Skills
-                foreach (var item in testId)
-                {
-                    PatientTest patientTest = new PatientTest()
-                    {
-                        Patient = patient,
-                        PatientId = patient.PatientId,
-                        TestId = item
-                    };
-                    db.PatientTests.Add(patientTest);
-                }
-                await db.SaveChangesAsync();
-                return RedirectToAction("Index");
-
+                patient.Image = await ImageUpload.SaveAsync(patientVM.ImageFile, env.WebRootPath);
             }
-            return View();
+            foreach (var id in await ExistingTestsAsync(testId))
+            {
+                patient.PatientTests.Add(new PatientTest { TestId = id });
+            }
+
+            db.Patients.Add(patient);
+            await db.SaveChangesAsync();
+            return RedirectToAction(nameof(Index));
         }
 
-        public async Task<IActionResult> Edit(int? id)
+        public async Task<IActionResult> Edit(int id)
         {
-            var patient = await db.Patients.FirstOrDefaultAsync(x => x.PatientId == id);
-            PatientVM patientVM = new PatientVM()
+            var patient = await db.Patients
+                .Include(p => p.PatientTests)
+                .FirstOrDefaultAsync(p => p.PatientId == id);
+            if (patient == null) return NotFound();
+
+            await LoadTestsAsync();
+            return View(new PatientVM
             {
                 PatientId = patient.PatientId,
                 PatientName = patient.PatientName,
@@ -99,87 +91,84 @@ namespace Ex_1.Controllers
                 DateOfBirth = patient.DateOfBirth,
                 Phone = patient.Phone,
                 Image = patient.Image,
-                IsAdmitted = patient.IsAdmitted
-            };
-
-            //Test
-            var existTest = db.PatientTests.Where(x => x.PatientId == id).ToList();
-            foreach (var item in existTest)
-            {
-                patientVM.TestList.Add(item.TestId);
-            }
-            return View(patientVM);
+                IsAdmitted = patient.IsAdmitted,
+                TestList = patient.PatientTests.Select(t => t.TestId).ToList()
+            });
         }
+
         [HttpPost]
-        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(PatientVM patientVM, int[] testId)
         {
-            if (ModelState.IsValid)
+            var patient = await db.Patients
+                .Include(p => p.PatientTests)
+                .FirstOrDefaultAsync(p => p.PatientId == patientVM.PatientId);
+            if (patient == null) return NotFound();
+
+            // The stored picture path comes from the database, not from the form.
+            patientVM.Image = patient.Image;
+            CheckImage(patientVM);
+            if (!ModelState.IsValid) return await FormAsync(patientVM, testId);
+
+            CopyValues(patientVM, patient);
+            if (patientVM.ImageFile != null)
             {
-                Patient patient = new Patient()
-                {
-                    PatientId = patientVM.PatientId,
-                    PatientName = patientVM.PatientName,
-                    DateOfBirth = patientVM.DateOfBirth,
-
-                    TotalCost = patientVM.TotalCost,
-                    Phone = patientVM.Phone,
-                    IsAdmitted = patientVM.IsAdmitted
-                };
-
-                var file = patientVM.ImageFile;
-                var oldPic = patientVM.Image;
-                if (file != null)
-                {
-                    string webroot = he.WebRootPath;
-                    string folder = "Images";
-                    string imgFileName = Path.GetFileName(patientVM.ImageFile.FileName);
-                    string fileSave = Path.Combine(webroot, folder, imgFileName);
-                    using (var stream = new FileStream(fileSave, FileMode.Create))
-                    {
-                        patientVM.ImageFile.CopyTo(stream);
-                        patient.Image = "/" + folder + "/" + imgFileName;
-                    }
-                }
-                else
-                {
-                    patient.Image = oldPic;
-                }
-                //test
-                var existTest = db.PatientTests.Where(x => x.PatientId == patient.PatientId).ToList();
-                foreach (var item in existTest)
-                {
-                    db.PatientTests.Remove(item);
-                }
-
-                //add
-                foreach (var item in testId)
-                {
-                    PatientTest patientTest = new PatientTest()
-                    {
-                        PatientId = patient.PatientId,
-                        TestId = item
-                    };
-                    db.PatientTests.Add(patientTest);
-                }
-                db.Update(patient);
-                await db.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
+                patient.Image = await ImageUpload.SaveAsync(patientVM.ImageFile, env.WebRootPath);
             }
+
+            db.PatientTests.RemoveRange(patient.PatientTests);
+            foreach (var id in await ExistingTestsAsync(testId))
+            {
+                db.PatientTests.Add(new PatientTest { PatientId = patient.PatientId, TestId = id });
+            }
+
+            await db.SaveChangesAsync();
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var patient = await db.Patients.FindAsync(id);
+            if (patient == null) return NotFound();
+
+            // Linked PatientTests rows are removed by the cascade rule.
+            db.Patients.Remove(patient);
+            await db.SaveChangesAsync();
+            return RedirectToAction(nameof(Index));
+        }
+
+        private async Task LoadTestsAsync()
+        {
+            var tests = await db.Tests.OrderBy(t => t.TestName).ToListAsync();
+            ViewBag.Tests = tests.Select(t => new SelectListItem(t.TestName, t.TestId.ToString())).ToList();
+        }
+
+        private async Task<IActionResult> FormAsync(PatientVM patientVM, int[] testId)
+        {
+            await LoadTestsAsync();
+            patientVM.TestList = testId.ToList();
             return View(patientVM);
         }
-        public async Task<IActionResult> Delete(int? id)
+
+        // Keeps each chosen test once and ignores ids that are not in the database.
+        private Task<List<int>> ExistingTestsAsync(int[] testId) =>
+            db.Tests.Where(t => testId.Contains(t.TestId)).Select(t => t.TestId).ToListAsync();
+
+        private void CheckImage(PatientVM patientVM)
         {
-            var patient = await db.Patients.FirstOrDefaultAsync(x => x.PatientId == id);
-            var existingTest = db.PatientTests.Where(x => x.PatientId == id).ToList();
-            foreach (var item in existingTest)
+            if (patientVM.ImageFile != null && !ImageUpload.IsValid(patientVM.ImageFile))
             {
-                db.PatientTests.Remove(item);
+                ModelState.AddModelError(nameof(PatientVM.ImageFile), ImageUpload.Rule);
             }
-             db.Remove(patient);
-            await db.SaveChangesAsync();
-            return RedirectToAction("Index");
         }
 
+        private static void CopyValues(PatientVM source, Patient target)
+        {
+            target.PatientName = source.PatientName;
+            target.DateOfBirth = source.DateOfBirth!.Value;
+            target.TotalCost = source.TotalCost;
+            target.Phone = source.Phone;
+            target.IsAdmitted = source.IsAdmitted;
+        }
     }
 }

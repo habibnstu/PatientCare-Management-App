@@ -1,24 +1,12 @@
 using System.Diagnostics;
-using Ex_1.Models;
+using PatientCare.Models;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Ex_1.Controllers
+namespace PatientCare.Controllers
 {
     public class HomeController : Controller
     {
-        private readonly ILogger<HomeController> _logger;
-
-        public HomeController(ILogger<HomeController> logger)
-        {
-            _logger = logger;
-        }
-
         public IActionResult Index()
-        {
-            return View();
-        }
-
-        public IActionResult Privacy()
         {
             return View();
         }

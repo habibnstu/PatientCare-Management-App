@@ -1,9 +1,9 @@
-﻿using Microsoft.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.ComponentModel.DataAnnotations;
 
-namespace Ex_1.Models
+namespace PatientCare.Models
 {
     public class Test
     {
@@ -16,7 +16,7 @@ namespace Ex_1.Models
     public class Patient
     {
         public int PatientId { get; set; }
-        [Required, StringLength(50), Display(Name = "Patientl Name")]
+        [Required, StringLength(50), Display(Name = "Patient Name")]
         public string PatientName { get; set; } = default!;
         [Required, Column(TypeName = "date"), DisplayFormat(DataFormatString = "{0:yyyy-MM-dd}", ApplyFormatInEditMode = true)]
         public DateTime DateOfBirth { get; set; } = default!;

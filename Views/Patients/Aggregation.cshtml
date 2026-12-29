@@ -1,87 +1,53 @@
-﻿@model IEnumerable<Patient>
+@model IEnumerable<Patient>
+@{
+    ViewData["Title"] = "Summary";
+    var stats = new (string Icon, string Label, string Value)[]
+    {
+        ("fa-users", "Patients", ((int)ViewBag.Count).ToString()),
+        ("fa-arrow-up", "Highest fee", ((decimal)ViewBag.Max).ToString("N2")),
+        ("fa-arrow-down", "Lowest fee", ((decimal)ViewBag.Min).ToString("N2")),
+        ("fa-calculator", "Total fee", ((decimal)ViewBag.Sum).ToString("N2")),
+        ("fa-line-chart", "Average fee", ((decimal)ViewBag.Avg).ToString("N2"))
+    };
+}
 
-<div class="container py-4">
-    <h2 class="display-5 mb-4 text-primary">Patient Overview Dashboard</h2>
+<div class="page-head">
+    <h1><i class="fa fa-bar-chart"></i>Fee summary</h1>
+</div>
 
-    <div class="row g-4">
-       
-        <div class="col-lg-6">
-         
-            <div class="card shadow-sm h-100">
-               
-                <div class="card-header bg-primary text-white">
-                    <h4 class="mb-0">Patient Information</h4>
-                </div>
-                <div class="card-body">
-                    <div class="table-responsive">
-                      
-                        <table class="table table-striped table-hover table-bordered mb-0">
-                           
-                            <thead class="table-primary">
-                                <tr>
-                                    <th scope="col">Patient Name</th> 
-                                    <th scope="col" class="text-end">Total Fee</th> 
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @if (Model != null && Model.Any())
-                                {
-                                    @foreach (var item in Model)
-                                    {
-                                        <tr>
-                                            <td>@Html.DisplayFor(i => item.PatientName)</td>
-                                            <td class="text-end">@Html.DisplayFor(i => item.TotalCost)</td> 
-                                        </tr>
-                                    }
-                                }
-                                else
-                                {
-                                    <tr>
-                                        <td colspan="2" class="text-center text-muted">No patient data available.</td>
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+<div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3 mb-4">
+    @foreach (var stat in stats)
+    {
+        <div class="col">
+            <div class="stat">
+                <i class="fa @stat.Icon"></i>
+                <span>@stat.Label</span>
+                <strong>@stat.Value</strong>
             </div>
         </div>
+    }
+</div>
 
-        <div class="col-lg-6">
-           
-            <div class="card shadow-sm h-100">
-                
-                <div class="card-header bg-success text-white">
-                  
-                    <h4 class="mb-0">Aggregation Overview</h4>
-                </div>
-                <div class="card-body">
-                    <div class="table-responsive">
-                       
-                        <table class="table table-striped table-hover table-bordered mb-0">
-                            <thead class="table-success">
-                               
-                                <tr>
-                                    <th scope="col">Patient Count</th>
-                                    <th scope="col" class="text-end">Maximum Fee</th>
-                                    <th scope="col" class="text-end">Minimum Fee</th>
-                                    <th scope="col" class="text-end">Total Fee</th>
-                                    <th scope="col" class="text-end">Average Fee</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td>@ViewBag.Count</td>
-                                    <td class="text-end">@ViewBag.Max</td>
-                                    <td class="text-end">@ViewBag.Min</td>
-                                    <td class="text-end">@ViewBag.Sum</td>
-                                    <td class="text-end">@ViewBag.Avg</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+<div class="panel">
+    <table class="table table-hover mb-0">
+        <thead>
+            <tr>
+                <th>Patient name</th>
+                <th class="text-end">Total fee</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr><td colspan="2" class="text-center text-muted">No patient data yet.</td></tr>
+            }
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.PatientName</td>
+                    <td class="text-end">@item.TotalCost.ToString("N2")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
 </div>

@@ -1,99 +1,23 @@
-﻿@model Ex_1.Models.ViewModels.PatientVM
+@model PatientCare.Models.ViewModels.PatientVM
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Edit Patient";
 }
 
-<div class="container py-4">
-    <div class="card shadow-sm">
-        <div class="card-header bg-primary text-white">
-            <h3 class="mb-0">Edit Patient Information</h3>
-        </div>
-        <div class="card-body">
-            <form asp-controller="Patients" asp-action="Edit" enctype="multipart/form-data" method="post">
-                <input type="hidden" asp-for="PatientId" />
-                <input type="hidden" asp-for="Image" />
+<div class="page-head">
+    <h1><i class="fa fa-pencil-square-o"></i>Edit Patient</h1>
+    <a asp-action="Index" class="btn btn-soft"><i class="fa fa-arrow-left"></i> Back to list</a>
+</div>
 
-                <div class="row g-4">
-                    <div class="col-lg-6">
-                        <h4 class="mb-3 text-primary">Patient Details</h4>
-                        <div class="mb-3 row">
-                            <label asp-for="PatientName" class="col-sm-4 col-form-label"></label>
-                            <div class="col-sm-8">
-                                <input asp-for="PatientName" class="form-control" />
-                                <span asp-validation-for="PatientName" class="text-danger mt-1 d-block"></span>
-                            </div>
-                        </div>
-                        <div class="mb-3 row">
-                            <label asp-for="DateOfBirth" class="col-sm-4 col-form-label"></label>
-                            <div class="col-sm-8">
-                                <input asp-for="DateOfBirth" class="form-control" type="date" />
-                                <span asp-validation-for="DateOfBirth" class="text-danger mt-1 d-block"></span>
-                            </div>
-                        </div>
-                        <div class="mb-3 row">
-                            <label asp-for="TotalCost" class="col-sm-4 col-form-label"></label>
-                            <div class="col-sm-8">
-                                <input asp-for="TotalCost" class="form-control" />
-                                <span asp-validation-for="TotalCost" class="text-danger mt-1 d-block"></span>
-                            </div>
-                        </div>
-                        <div class="mb-3 row">
-                            <label asp-for="Phone" class="col-sm-4 col-form-label"></label>
-                            <div class="col-sm-8">
-                                <input asp-for="Phone" class="form-control" />
-                                <span asp-validation-for="Phone" class="text-danger mt-1 d-block"></span>
-                            </div>
-                        </div>
-                        <div class="mb-3 row">
-                            <label asp-for="ImageFile" class="col-sm-4 col-form-label">Update Image</label>
-                            <div class="col-sm-8">
-                                <input asp-for="ImageFile" class="form-control mb-2" type="file" />
-                                @if (!string.IsNullOrEmpty(Model.Image))
-                                {
-                                    <small class="text-muted d-block mb-1">Current Image:</small>
-                                    <img src="@Model.Image" class="img-thumbnail" alt="Current Patient Image" style="max-width: 100px; height: auto;" />
-                                }
-                                <span asp-validation-for="ImageFile" class="text-danger mt-1 d-block"></span>
-                            </div>
-                        </div>
-                        <div class="mb-3 row align-items-center">
-                            <label asp-for="IsAdmitted" class="col-sm-4 col-form-label"></label>
-                            <div class="col-sm-8">
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" role="switch" asp-for="IsAdmitted" id="IsAdmittedSwitch">
-                                    <label class="form-check-label" for="IsAdmittedSwitch">Admitted Patient</label>
-                                </div>
-                                <span asp-validation-for="IsAdmitted" class="text-danger mt-1 d-block"></span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-lg-6">
-                        <h4 class="mb-3 text-primary">Associated Tests</h4>
-                        <div class="d-flex justify-content-end mb-2">
-                            <a id="btnPlus" class="btn btn-success"><i class="fa fa-plus me-2"></i>Add New Test</a>
-                        </div>
-                        <div id="testContainer" class="border p-3 rounded bg-light">
-                            @foreach (var item in Model.TestList)
-                            {
-                                <script>
-                                    LoadData(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(item)));
-                                </script>
-                            }
-                        </div>
-                    </div>
-                </div>
-                <hr class="my-4">
-                <div class="d-flex justify-content-end">
-                    <button type="submit" class="btn btn-primary btn-lg"><i class="fa fa-save me-2"></i> Update Patient</button>
-                    <a asp-action="Index" asp-controller="Patients" class="btn btn-outline-secondary btn-lg ms-3"><i class="fa fa-arrow-left me-2"></i> Back to List</a>
-                </div>
-            </form>
+<div class="panel">
+    <form asp-action="Edit" enctype="multipart/form-data" method="post">
+            <input type="hidden" asp-for="PatientId" />
+        <partial name="_Form" model="Model" />
+        <div class="text-end mt-4">
+            <button type="submit" class="btn btn-accent px-4"><i class="fa fa-floppy-o"></i> Update Patient</button>
         </div>
-    </div>
+    </form>
 </div>
 
 @section Scripts {
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
+    <partial name="_ValidationScriptsPartial" />
 }
